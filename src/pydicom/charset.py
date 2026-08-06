@@ -215,8 +215,6 @@ def _encode_to_given_charset(
     """
 
     encoding = python_encoding[character_set]
-    # If errors is not strict, this function is used as fallback.
-    # So keep the tail escape sequence of encoded for backward compatibility.
     if errors != "strict":
         return value.encode(encoding, errors=errors)
 
@@ -236,7 +234,7 @@ def _encode_to_given_charset(
             e.start = i
             e.end = len(value)
             raise e
-        if b[:1] == ESC:
+        if b[:1] == ESC and len(b) == 1:
             raise UnicodeEncodeError(
                 encoding,
                 value,
