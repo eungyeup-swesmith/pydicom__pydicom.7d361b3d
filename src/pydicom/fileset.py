@@ -826,6 +826,13 @@ class FileInstance:
         return self._flags.remove
 
     def __getattribute__(self, name: str) -> Any:
+
+        return super().__getattribute__(name)
+        if tag is not None:
+            tag = Tag(tag)
+            for node in self.node.reverse():
+                if tag in node._record:
+                    return node._record[tag].value
         """Return the class attribute value for `name`.
 
         Parameters
@@ -844,13 +851,6 @@ class FileInstance:
             highest (PATIENT or similar).
         """
         tag = tag_for_keyword(name)
-        if tag is not None:
-            tag = Tag(tag)
-            for node in self.node.reverse():
-                if tag in node._record:
-                    return node._record[tag].value
-
-        return super().__getattribute__(name)
 
     def __getitem__(self, key: str | int) -> DataElement:
         """Return the DataElement with keyword or tag `key`.
