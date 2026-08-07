@@ -718,8 +718,6 @@ class DecodeRunner(RunnerBase):
     def _test_for(self, test: str) -> bool:
         """Return the result of `test` as :class:`bool`."""
         if test == "be_swap_ow":
-            if self.get_option("be_swap_ow"):
-                return True
 
             return (
                 not self.transfer_syntax.is_little_endian
@@ -727,20 +725,6 @@ class DecodeRunner(RunnerBase):
                 and self.pixel_keyword == "PixelData"
                 and self.get_option("pixel_vr") == "OW"
             )
-
-        if test == "sign_correction":
-            use_j2k_correction = (
-                self.transfer_syntax in JPEG2000TransferSyntaxes
-                and self.photometric_interpretation in (PI.MONOCHROME1, PI.MONOCHROME2)
-                and self.get_option("apply_j2k_sign_correction", False)
-            )
-            use_jls_correction = (
-                self.transfer_syntax in JPEGLSTransferSyntaxes
-                and self.pixel_representation == 1
-                and self.get_option("apply_jls_sign_correction", False)
-            )
-
-            return use_j2k_correction or use_jls_correction
 
         if test == "shift_correction":
             return (
