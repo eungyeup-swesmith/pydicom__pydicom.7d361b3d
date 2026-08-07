@@ -91,34 +91,6 @@ class EncodeRunner(RunnerBase):
         self._undeletable = ("transfer_syntax_uid", "pixel_keyword", "byteorder")
         self._encoders: dict[str, EncodeFunction] = {}
 
-    def encode(self, index: int | None) -> bytes:
-        """Return an encoded frame of pixel data as :class:`bytes`.
-
-        Parameters
-        ----------
-        index : int | None
-            If `index` is ``None`` then the pixel data only contains one frame,
-            otherwise `index` is the frame number to be encoded.
-
-        Returns
-        ------
-        bytes
-            The encoded pixel data frame.
-        """
-        failure_messages = []
-        for name, func in self._encoders.items():
-            try:
-                return func(self.get_frame(index), self)
-            except Exception as exc:
-                LOGGER.exception(exc)
-                failure_messages.append(f"{name}: {exc}")
-
-        messages = "\n  ".join(failure_messages)
-        raise RuntimeError(
-            "Unable to encode as exceptions were raised by all available "
-            f"plugins:\n  {messages}"
-        )
-
     def get_frame(self, index: int | None) -> bytes:
         """Return a frame's worth of uncompressed pixel data as :class:`bytes`.
 
@@ -311,15 +283,6 @@ class EncodeRunner(RunnerBase):
 
         return "\n".join(s)
 
-    def _test_for(self, test: str) -> bool:
-        """Return the result of `test` as :class:`bool`."""
-        if test == "gdcm_be_system":
-            return sys.byteorder == "big" and self.get_option(
-                "rle_fix_gdcm_big_endian", True
-            )
-
-        raise ValueError(f"Unknown test '{test}'")
-
     def validate(self) -> None:
         """Validate the encoding options and source pixel data."""
         self._validate_options()
@@ -330,96 +293,6 @@ class EncodeRunner(RunnerBase):
 
         # UID specific validation based on Section 8 of Part 5
         self._validate_encoding_profile()
-
-    def _validate_array(self) -> None:
-        """Check that the ndarray matches the supplied options."""
-        arr = cast(np.ndarray, self.src)
-        shape = arr.shape
-        dtype = arr.dtype
-
-        if len(shape) not in (2, 3, 4):
-            raise ValueError(f"Unable to encode {len(shape)}D ndarrays")
-
-        # `arr` may be (for planar configuration 0):
-        #   (rows, columns)
-        #   (rows, columns, planes)
-        #   (frames, rows, columns)
-        #   (frames, rows, columns, planes)
-        expected = [
-            self.number_of_frames,
-            self.rows,
-            self.columns,
-            self.samples_per_pixel,
-        ]
-        expected = expected[1:] if expected[0] == 1 else expected
-        expected = expected[:-1] if expected[-1] in (None, 1) else expected
-
-        if shape != tuple(expected):
-            raise ValueError(
-                f"Mismatch between the expected ndarray shape {tuple(expected)} "
-                f"and the actual shape {shape}"
-            )
-
-        # Check dtype is int or uint
-        ui = [
-            np.issubdtype(dtype, np.unsignedinteger),
-            np.issubdtype(dtype, np.signedinteger),
-        ]
-        if not any(ui):
-            raise ValueError(
-                f"The ndarray's dtype '{dtype}' is not supported, must be a "
-                "signed or unsigned integer type"
-            )
-
-        # Check dtype is consistent with the *Pixel Representation*
-        is_signed = self.pixel_representation == 1
-        if not ui[is_signed]:
-            s = ["unsigned", "signed"][is_signed]
-            raise ValueError(
-                f"The ndarray's dtype '{dtype}' is not consistent with a (0028,0103) "
-                f"'Pixel Representation' of '{self.pixel_representation}' ({s} integers)"
-            )
-
-        # Check the dtype's itemsize is at least as large as *Bits Allocated*
-        if dtype.itemsize < math.ceil(self.bits_allocated / 8):
-            raise ValueError(
-                f"The ndarray's dtype '{dtype}' is not consistent with a (0028,0100) "
-                f"'Bits Allocated' value of '{self.bits_allocated}'"
-            )
-
-        # Check the pixel data values are consistent with *Bits Stored*
-        amax, amin = arr.max(), arr.min()
-        if is_signed:
-            minimum = -(2 ** (self.bits_stored - 1))
-            maximum = 2 ** (self.bits_stored - 1) - 1
-        else:
-            minimum, maximum = 0, 2**self.bits_stored - 1
-
-        if amax > maximum or amin < minimum:
-            raise ValueError(
-                "The ndarray contains values that are outside the allowable "
-                f"range of ({minimum}, {maximum}) for a (0028,0101) 'Bits "
-                f"Stored' value of '{self.bits_stored}'"
-            )
-
-        if self.transfer_syntax == JPEGLSNearLossless and is_signed:
-            # JPEG-LS doesn't track signedness, so with lossy encoding of
-            #   signed data it's possible to flip from a negative to a positive
-            #   value (or vice versa) due to the introduced error.
-            # The only way to avoid this is to limit pixel values to the
-            #   range (minimum + jls_error, maximum - jls_error), where
-            #   `jls_error` is the JPEG-LS 'NEAR' parameter and `minimum`
-            #   and `maximum` are the min/max possible values for a given
-            #   sample precision
-            error = self.get_option("jls_error", 0)
-            within = amax <= (maximum - error) and amin >= (minimum + error)
-            if error and not within:
-                raise ValueError(
-                    "The supported range of pixel values when performing lossy "
-                    "JPEG-LS encoding of signed integers with a (0028,0103) 'Bits "
-                    f"Stored' value of '{self.bits_stored}' and a 'jls_error' "
-                    f"of '{error}' is ({minimum + error}, {maximum - error})"
-                )
 
     def _validate_buffer(self) -> None:
         """Validate the supplied pixel data buffer."""
