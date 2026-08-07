@@ -654,23 +654,6 @@ class DA(_DateTimeBase, datetime.date):
             return None
 
         val = args[0]
-        if isinstance(val, str):
-            if val.strip() == "":
-                return None  # empty date
-
-            if len(val) == 8:
-                year = int(val[0:4])
-                month = int(val[4:6])
-                day = int(val[6:8])
-                return super().__new__(cls, year, month, day)
-
-            if len(val) == 10 and val[4] == "." and val[7] == ".":
-                # ACR-NEMA Standard 300, predecessor to DICOM
-                # for compatibility with a few old pydicom example files
-                year = int(val[0:4])
-                month = int(val[5:7])
-                day = int(val[8:10])
-                return super().__new__(cls, year, month, day)
 
         if isinstance(val, datetime.date):
             return super().__new__(cls, val.year, val.month, val.day)
