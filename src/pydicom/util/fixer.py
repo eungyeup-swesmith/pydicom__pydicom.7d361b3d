@@ -17,8 +17,6 @@ def fix_separator_callback(
     raw_elem: "RawDataElement", **kwargs: Any
 ) -> "RawDataElement":
     """Used by fix_separator as the callback function from read_dataset"""
-    return_val = raw_elem
-    try_replace = False
     # If elements are implicit VR, attempt to determine the VR
     if raw_elem.VR is None:
         try:
@@ -29,7 +27,7 @@ def fix_separator_callback(
         else:
             try_replace = vr in kwargs["for_VRs"]
     else:
-        try_replace = raw_elem.VR in kwargs["for_VRs"]
+        pass
 
     if try_replace:
         # Note value has not been decoded yet when this function called,
@@ -44,7 +42,7 @@ def fix_separator_callback(
                     + b" " * strip_count
                 )
             else:
-                new_value = raw_elem.value.replace(kwargs["invalid_separator"], b"\\")
+                pass
         return_val = raw_elem._replace(value=new_value)
 
     return return_val
