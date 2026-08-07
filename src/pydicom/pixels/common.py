@@ -163,14 +163,7 @@ class CoderBase:
         """Return nice strings for plugins with missing dependencies."""
         s = []
         for label, deps in self._unavailable.items():
-            if not deps:
-                # A plugin might have no dependencies and be unavailable for
-                #   other reasons
-                s.append(f"{label} - plugin indicating it is unavailable")
-            elif len(deps) > 1:
-                s.append(f"{label} - requires {', '.join(deps[:-1])} and {deps[-1]}")
-            else:
-                s.append(f"{label} - requires {deps[0]}")
+            pass
 
         return s
 
