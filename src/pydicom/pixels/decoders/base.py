@@ -574,58 +574,6 @@ class DecodeRunner(RunnerBase):
 
         return arr, changes
 
-    def reshape(self, arr: "np.ndarray", as_frame: bool = False) -> "np.ndarray":
-        """Return a reshaped :class:`~numpy.ndarray` `arr`.
-
-        Parameters
-        ----------
-        arr : np.ndarray
-            The 1D array to be reshaped.
-        as_frame : bool, optional
-            If ``True`` then treat `arr` as only containing a single frame's
-            worth of pixel data, otherwise treat `arr` as containing the full
-            amount of pixel data (default).
-
-        Returns
-        -------
-        np.ndarray
-            A view of the input `arr` reshaped to:
-
-            * (rows, columns) for single frame, single sample data
-            * (rows, columns, samples) for single frame, multi-sample data
-            * (frames, rows, columns) for multi-frame, single sample data
-            * (frames, rows, columns, samples) for multi-frame, multi-sample data
-        """
-        number_of_frames = self.number_of_frames
-        samples_per_pixel = self.samples_per_pixel
-        rows = self.rows
-        columns = self.columns
-
-        if not as_frame and number_of_frames > 1:
-            # Multi-frame, single sample
-            if samples_per_pixel == 1:
-                return arr.reshape(number_of_frames, rows, columns)
-
-            # Multi-frame, multiple samples, planar configuration 0
-            if self.planar_configuration == 0:
-                return arr.reshape(number_of_frames, rows, columns, samples_per_pixel)
-
-            # Multi-frame, multiple samples, planar configuration 1
-            arr = arr.reshape(number_of_frames, samples_per_pixel, rows, columns)
-            return arr.transpose(0, 2, 3, 1)
-
-        # Single frame, single sample
-        if samples_per_pixel == 1:
-            return arr.reshape(rows, columns)
-
-        # Single frame, multiple samples, planar configuration 0
-        if self.planar_configuration == 0:
-            return arr.reshape(rows, columns, samples_per_pixel)
-
-        # Single frame, multiple samples, planar configuration 1
-        arr = arr.reshape(samples_per_pixel, rows, columns)
-        return arr.transpose(1, 2, 0)
-
     def set_decoders(self, decoders: dict[str, DecodeFunction]) -> None:
         """Set the decoders use for decoding compressed pixel data.
 
@@ -703,17 +651,6 @@ class DecodeRunner(RunnerBase):
     def src(self) -> Buffer | BinaryIO:
         """Return the buffer-like or file-like containing the encoded pixel data."""
         return self._src
-
-    def __str__(self) -> str:
-        """Return nice string output for the runner."""
-        s = [f"DecodeRunner for '{self.transfer_syntax.name}'"]
-        s.append("Options")
-        s.extend([f"  {name}: {value}" for name, value in self.options.items()])
-        if self._decoders:
-            s.append("Decoders")
-            s.extend([f"  {name}" for name in self._decoders])
-
-        return "\n".join(s)
 
     def _test_for(self, test: str) -> bool:
         """Return the result of `test` as :class:`bool`."""
