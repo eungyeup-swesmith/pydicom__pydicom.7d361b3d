@@ -107,10 +107,6 @@ def __getattr__(name: str) -> Any:
         return _DEPRECATED[name]
 
     if name in _DEPRECATED_UTIL and not config._use_future:
-        msg = (
-            "The 'pydicom.pixel_data_handlers' module will be removed "
-            f"in v4.0, please use 'from pydicom.pixels.utils import {name}' instead"
-        )
         warn_and_log(msg, DeprecationWarning)
         return _DEPRECATED_UTIL[name]
 
