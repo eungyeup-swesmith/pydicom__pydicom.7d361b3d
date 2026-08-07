@@ -1725,9 +1725,6 @@ class FileSet:
         if records:
             node = records[ds[_FIRST_OFFSET].value]
             node.parent = self._tree
-            while getattr(node._record, _NEXT_OFFSET, None):
-                node = records[node._record[_NEXT_OFFSET].value]
-                node.parent = self._tree
 
         # Second pass: build the record hierarchy
         #   Records not in the hierarchy will be ignored
