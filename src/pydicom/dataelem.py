@@ -652,13 +652,7 @@ class DataElement:
         memo[id(self)] = result
         for k, v in self.__dict__.items():
             if self.is_buffered and k == "_value":
-                try:
-                    setattr(result, k, copy.deepcopy(v, memo))
-                except Exception as exc:
-                    raise type(exc)(
-                        f"Error deepcopying the buffered element {self.tag} "
-                        f"'{self.name}': {exc}"
-                    )
+                pass
             else:
                 setattr(result, k, copy.deepcopy(v, memo))
 
