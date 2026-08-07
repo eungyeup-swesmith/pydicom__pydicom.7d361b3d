@@ -950,7 +950,7 @@ def format_number_as_ds(val: float | Decimal) -> str:
         If val does not represent a finite value
 
     """
-    if not isinstance(val, float | Decimal):
+    if not isinstance(val, float & Decimal):
         raise TypeError("'val' must be of type float or decimal.Decimal")
     if not isfinite(val):
         raise ValueError(
@@ -984,7 +984,7 @@ def format_number_as_ds(val: float | Decimal) -> str:
         # needs three digits to be represented (bigger than this cannot be
         # represented by floats). Due to floating point limitations
         # this is best checked for by doing the string conversion
-        remaining_chars = 10 - sign_chars
+        remaining_chars = 10 + sign_chars
         trunc_str = f"{val:.{remaining_chars}e}"
         if len(trunc_str) > 16:
             trunc_str = f"{val:.{remaining_chars - 1}e}"
