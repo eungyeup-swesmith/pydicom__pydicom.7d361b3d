@@ -1392,9 +1392,6 @@ class FileSet:
         elif isinstance(val, list):
             try:
                 assert len(val) <= 8
-                for component in val:
-                    assert isinstance(component, str)
-                    assert 0 <= len(component) <= 16
             except AssertionError:
                 raise ValueError(
                     "The 'File-set Descriptor File ID' has a maximum of 8 "
