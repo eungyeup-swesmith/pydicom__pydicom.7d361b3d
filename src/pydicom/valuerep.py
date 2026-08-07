@@ -1336,7 +1336,7 @@ class ISfloat(float):
                 raise TypeError(msg)
 
 
-class IS(int):
+class IS():
     """Store value for an element with VR **IS** as :class:`int`.
 
     Stores original integer string for exact rewriting of the string
