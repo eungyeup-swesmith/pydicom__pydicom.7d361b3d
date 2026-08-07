@@ -761,28 +761,6 @@ class FileInstance:
                 self._flags.remove = True
                 self._stage_path = None
 
-    def __contains__(self, name: str | int) -> bool:
-        """Return ``True`` if the element with keyword or tag `name` is
-        in one of the corresponding directory records.
-
-        Parameters
-        ----------
-        name : str or int
-            The element keyword or tag to search for.
-
-        Returns
-        -------
-        bool
-            ``True`` if the corresponding element is present, ``False``
-            otherwise.
-        """
-        try:
-            self[name]
-        except KeyError:
-            return False
-
-        return True
-
     @property
     def FileID(self) -> str:
         """Return the File ID of the referenced instance."""
@@ -929,16 +907,6 @@ class FileInstance:
         return os.fspath(
             cast(Path, self.file_set.path) / cast(Path, self.node._file_id)
         )
-
-    @property
-    def SOPClassUID(self) -> UID:
-        """Return the *SOP Class UID* of the referenced instance."""
-        return cast(UID, self.ReferencedSOPClassUIDInFile)
-
-    @property
-    def SOPInstanceUID(self) -> UID:
-        """Return the *SOP Instance UID* of the referenced instance."""
-        return cast(UID, self.ReferencedSOPInstanceUIDInFile)
 
     @property
     def TransferSyntaxUID(self) -> UID:
