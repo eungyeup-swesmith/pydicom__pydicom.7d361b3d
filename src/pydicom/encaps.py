@@ -54,8 +54,6 @@ def parse_basic_offsets(
             f"Found unexpected tag {Tag(group, elem)} instead of (FFFE,E000) "
             "when parsing the Basic Offset Table item"
         )
-
-    length = unpack(f"{endianness}L", buffer.read(4))[0]
     if length % 4:
         raise ValueError(
             "The length of the Basic Offset Table item is not a multiple of 4"
