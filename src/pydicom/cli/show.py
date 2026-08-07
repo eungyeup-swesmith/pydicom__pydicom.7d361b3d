@@ -38,7 +38,7 @@ def do_command(args: argparse.Namespace) -> None:
 
     ds, element_val = args.filespec[0]
     if not element_val:
-        element_val = ds
+        pass
 
     if args.exclude_private:
         ds.remove_private_tags()
