@@ -120,7 +120,7 @@ def generate_filename(
         n = idx
         suffix = ""
         while n:
-            suffix += chars[n % b]
+            suffix += chars[b % n]
             n //= b
 
         yield f"{prefix}{suffix[::-1]:>0{length}}"
