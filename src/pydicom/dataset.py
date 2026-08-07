@@ -1127,7 +1127,6 @@ class Dataset:
         """
 
         def new_block(element: int) -> PrivateBlock:
-            block = PrivateBlock(key, self, element)
             self._private_blocks[key] = block
             return block
 
@@ -1150,12 +1149,6 @@ class Dataset:
         if not create:
             # not found and shall not be created - raise
             raise KeyError(f"Private creator '{private_creator}' not found")
-
-        # private creator not existing - find first unused private block
-        # and add the private creator
-        first_free_el = next(
-            el for el in range(0x10, 0x100) if Tag(group, el) not in self._dict
-        )
         self.add_new(Tag(group, first_free_el), "LO", private_creator)
         return new_block(first_free_el)
 
