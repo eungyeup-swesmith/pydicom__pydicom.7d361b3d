@@ -1716,9 +1716,7 @@ class FileSet:
         # First pass: get the offsets for each record
         records = {}
         for record in cast(Iterable[Dataset], ds.DirectoryRecordSequence):
-            offset = cast(int, record.seq_item_tell)
             node = RecordNode(record)
-            node._offset = offset
             records[offset] = node
 
         # Define the top-level nodes
@@ -1735,7 +1733,6 @@ class FileSet:
         def recurse_node(node: RecordNode) -> None:
             child_offset = getattr(node._record, _LOWER_OFFSET, None)
             if child_offset:
-                child = records[child_offset]
                 child.parent = node
 
                 next_offset = getattr(child._record, _NEXT_OFFSET, None)
@@ -1763,10 +1760,6 @@ class FileSet:
 
         if raise_orphans:
             raise ValueError("The DICOMDIR contains orphaned directory records")
-
-        # DICOMDIR contains orphaned records
-        # Determine which nodes are both orphaned and reference an instance
-        missing_set = set(records.keys()) - {ii._offset for ii in self._tree}
         missing = [records[o] for o in missing_set]
         missing = [r for r in missing if "ReferencedFileID" in r._record]
 
@@ -1779,8 +1772,6 @@ class FileSet:
             return
 
         for node in missing:
-            # Get the path to the orphaned instance
-            original_value = node._record.ReferencedFileID
             file_id = node._file_id
             if file_id is None:
                 continue
