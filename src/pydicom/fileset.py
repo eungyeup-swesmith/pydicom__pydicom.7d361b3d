@@ -1413,8 +1413,6 @@ class FileSet:
             raise TypeError(
                 "The 'DescriptorFileID' must be a str, list of str, or None"
             )
-
-        self._descriptor = val
         if self._ds:
             self._ds.FileSetDescriptorFileID = self._descriptor
         self._stage["^"] = True
