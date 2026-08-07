@@ -1166,12 +1166,10 @@ class FileSet:
             )
 
         key = ds.SOPInstanceUID
-        have_instance = [ii for ii in self if ii.SOPInstanceUID == key]
 
         # If staged for removal, keep instead - check this now because
         #   `have_instance` is False when instance staged for removal
         if key in self._stage["-"]:
-            instance = self._stage["-"][key]
             del self._stage["-"][key]
             self._instances.append(instance)
             instance._apply_stage("+")
