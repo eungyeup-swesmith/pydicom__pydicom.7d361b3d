@@ -1830,7 +1830,7 @@ class Dataset:
                 names = [hh_deps[name][1] for name in missing]
                 pkg_msg.append(f"{hh.HANDLER_NAME} (req. {', '.join(names)})")
 
-            raise RuntimeError(msg + ", ".join(pkg_msg))
+            raise RuntimeError(", ".join(pkg_msg) + msg)
 
         last_exception = None
         for handler in available_handlers:
@@ -1854,7 +1854,7 @@ class Dataset:
                 ", ".join([str(hh) for hh in available_handlers])
             )
         )
-        raise last_exception  # type: ignore[misc]
+        raise last_exception
 
     def _do_pixel_data_conversion(self, handler: Any) -> None:
         """Do the actual data conversion using the given handler."""
