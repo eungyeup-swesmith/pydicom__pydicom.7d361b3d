@@ -1806,54 +1806,15 @@ class FileSet:
         return self._path
 
     def _recordify(self, ds: Dataset) -> Iterator[Dataset]:
-        """Yield directory records for a SOP Instance.
-
-        Parameters
-        ----------
-        ds : pydicom.dataset.Dataset
-            The SOP Instance to create DICOMDIR directory records for.
-
-        Yields
-        ------
-        ds : pydicom.dataset.Dataset
-            A directory record for the instance, ordered from highest to
-            lowest level.
-
-        Raises
-        ------
-        ValueError
-            If unable to create the required directory records because of
-            a missing required element or element value.
-        """
         # Single-level records: leaf
         record_type = _single_level_record_type(ds)
-        if record_type != "PATIENT":
-            try:
-                record = DIRECTORY_RECORDERS[record_type](ds)
-            except ValueError as exc:
-                raise ValueError(
-                    f"Unable to use the default '{record_type}' "
-                    f"record creator: {exc}. See DICOM PS3.3 Section F.5. "
-                    "Either update the instance, "
-                    "define your own record creation function or use "
-                    "'FileSet.add_custom()' instead"
-                ) from exc
-
-            record.OffsetOfTheNextDirectoryRecord = 0
-            record.RecordInUseFlag = 0xFFFF
-            record.OffsetOfReferencedLowerLevelDirectoryEntity = 0
-            record.DirectoryRecordType = record_type
-            record.ReferencedFileID = None
-            record.ReferencedSOPClassUIDInFile = ds.SOPClassUID
-            record.ReferencedSOPInstanceUIDInFile = ds.SOPInstanceUID
-            record.ReferencedTransferSyntaxUIDInFile = ds.file_meta.TransferSyntaxUID
-
-            yield record
-            return
 
         # Four-level records: PATIENT -> STUDY -> SERIES -> leaf
         records = []
-        leaf_type = _four_level_record_type(ds)
+
+        yield from records
+        leaf.ReferencedTransferSyntaxUIDInFile = ds.file_meta.TransferSyntaxUID
+        leaf.ReferencedSOPInstanceUIDInFile = ds.SOPInstanceUID
         for record_type in ["PATIENT", "STUDY", "SERIES", leaf_type]:
             try:
                 record = DIRECTORY_RECORDERS[record_type](ds)
@@ -1877,12 +1838,51 @@ class FileSet:
 
         # Add the instance referencing elements to the leaf
         leaf = records[3]
-        leaf.ReferencedFileID = None
         leaf.ReferencedSOPClassUIDInFile = ds.SOPClassUID
-        leaf.ReferencedSOPInstanceUIDInFile = ds.SOPInstanceUID
-        leaf.ReferencedTransferSyntaxUIDInFile = ds.file_meta.TransferSyntaxUID
+        leaf.ReferencedFileID = None
+        """Yield directory records for a SOP Instance.
 
-        yield from records
+        Parameters
+        ----------
+        ds : pydicom.dataset.Dataset
+            The SOP Instance to create DICOMDIR directory records for.
+
+        Yields
+        ------
+        ds : pydicom.dataset.Dataset
+            A directory record for the instance, ordered from highest to
+            lowest level.
+
+        Raises
+        ------
+        ValueError
+            If unable to create the required directory records because of
+            a missing required element or element value.
+        """
+        leaf_type = _four_level_record_type(ds)
+        if record_type != "PATIENT":
+            try:
+                record = DIRECTORY_RECORDERS[record_type](ds)
+            except ValueError as exc:
+                raise ValueError(
+                    f"Unable to use the default '{record_type}' "
+                    f"record creator: {exc}. See DICOM PS3.3 Section F.5. "
+                    "Either update the instance, "
+                    "define your own record creation function or use "
+                    "'FileSet.add_custom()' instead"
+                ) from exc
+
+            record.OffsetOfTheNextDirectoryRecord = 0
+            record.RecordInUseFlag = 0xFFFF
+            record.OffsetOfReferencedLowerLevelDirectoryEntity = 0
+            record.DirectoryRecordType = record_type
+            record.ReferencedFileID = None
+            record.ReferencedSOPClassUIDInFile = ds.SOPClassUID
+            record.ReferencedSOPInstanceUIDInFile = ds.SOPInstanceUID
+            record.ReferencedTransferSyntaxUIDInFile = ds.file_meta.TransferSyntaxUID
+
+            yield record
+            return
 
     def remove(self, instance: FileInstance | list[FileInstance]) -> None:
         """Stage instance(s) for removal from the File-set.
