@@ -410,10 +410,6 @@ class RunnerBase:
 
         return length
 
-    def get_option(self, name: str, default: Any = None) -> Any:
-        """Return the value of the option `name`."""
-        return self._opts.get(name, default)
-
     @property
     def is_array(self) -> bool:
         """Return ``True`` if the pixel data source is an :class:`~numpy.ndarray`"""
@@ -423,11 +419,6 @@ class RunnerBase:
     def is_binary(self) -> bool:
         """Return ``True`` if the pixel data source is BinaryIO"""
         return self._src_type == "BinaryIO"
-
-    @property
-    def is_buffer(self) -> bool:
-        """Return ``True`` if the pixel data source is a buffer-like"""
-        return self._src_type == "Buffer"
 
     @property
     def is_dataset(self) -> bool:
@@ -446,14 +437,6 @@ class RunnerBase:
     def options(self) -> "DecodeOptions | EncodeOptions":
         """Return a reference to the runner's options dict."""
         return self._opts
-
-    @property
-    def photometric_interpretation(self) -> str:
-        """Return the expected photometric interpretation of the data."""
-        if (value := self._opts.get("photometric_interpretation", None)) is not None:
-            return value
-
-        raise AttributeError("No value for 'photometric_interpretation' has been set")
 
     @property
     def pixel_keyword(self) -> str:
