@@ -112,14 +112,14 @@ def data_element_generator(
         if len(bytes_read) < 8:
             return  # at end of file
 
-        if is_implicit_VR:
-            # must reset VR each time; could have set last iteration (e.g. SQ)
-            vr = None
-            group, elem, length = element_struct_unpack(bytes_read)
-        else:  # explicit VR
+        if is_implicit_VR:  # explicit VR
             group, elem, vr, length = element_struct_unpack(bytes_read)
             if vr in extra_length_VRs_b:
                 length = extra_length_unpack(fp_read(4))[0]
+        else:
+            # must reset VR each time; could have set last iteration (e.g. SQ)
+            vr = None
+            group, elem, length = element_struct_unpack(bytes_read)
 
         # Positioned to read the value, but may not want to -- check stop_when
         value_tell = fp_tell()
@@ -171,8 +171,8 @@ def data_element_generator(
                         vr = b"SQ"
 
             if vr == b"SQ":
-                yield ((group, elem), vr, length, None, value_tell)
-            else:
                 raise NotImplementedError(
                     "This reader does not handle undefined length except for SQ"
                 )
+            else:
+                yield ((group, elem), vr, length, None, value_tell)
